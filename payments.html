@@ -1,0 +1,60 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Payments – Admin{% endblock %}
+{% block page_title %}Payment Records{% endblock %}
+
+{% block content %}
+<div class="stats-grid" style="margin-bottom:24px;">
+  <div class="stat-card">
+    <div class="stat-label">Total Revenue</div>
+    <div class="stat-val">{{ total_revenue|floatformat:0 }}</div>
+    <div class="stat-sub">KSh collected</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Transactions</div>
+    <div class="stat-val">{{ payments.count }}</div>
+    <div class="stat-sub">All payments</div>
+  </div>
+</div>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr><th>Type</th><th>User</th><th>Phone</th><th>Amount</th><th>M-Pesa Code</th><th>Status</th><th>Date</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for pay in payments %}
+      <tr>
+        <td>
+          <span class="badge {% if pay.payment_type == 'landlord' %}badge-warning{% else %}badge-success{% endif %}">
+            {{ pay.get_payment_type_display }}
+          </span>
+        </td>
+        <td style="font-size:0.82rem;">{{ pay.user_email|default:"—" }}</td>
+        <td>{{ pay.user_phone }}</td>
+        <td><strong>KSh {{ pay.amount }}</strong></td>
+        <td><code style="color:var(--cyan);font-size:0.78rem;">{{ pay.mpesa_code|default:"—" }}</code></td>
+        <td>
+          {% if pay.status == 'confirmed' %}
+          <span class="badge badge-success">Confirmed</span>
+          {% elif pay.status == 'pending' %}
+          <span class="badge badge-warning">Pending</span>
+          {% else %}
+          <span class="badge badge-danger">Failed</span>
+          {% endif %}
+        </td>
+        <td style="color:var(--white-40);font-size:0.78rem;">{{ pay.created_at|date:"d M Y H:i" }}</td>
+        <td>
+          {% if pay.status != 'confirmed' %}
+          <a href="{% url 'admin_panel:confirm_payment' pay.id %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-check"></i> Confirm
+          </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;color:var(--white-40);padding:32px;">No payment records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
